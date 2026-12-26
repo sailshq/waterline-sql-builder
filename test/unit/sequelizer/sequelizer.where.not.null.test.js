@@ -37,5 +37,30 @@ describe('Sequelizer ::', function() {
       var result = Sequelizer(tree);
       assert.equal(result.sql, 'select * from "users" where "updatedAt" is not null');
     });
+
+    it('should generate an IS NULL query when `!= null` is negated', function() {
+      var tree = analyze({
+        select: ['*'],
+        from: 'users',
+        where: {
+          or: [
+            {
+              not: {
+                updatedAt: {
+                  '!=': null
+                }
+              }
+            },
+            {
+              firstName: 'foo'
+            }
+          ]
+        }
+      });
+
+      var result = Sequelizer(tree);
+      assert.equal(result.sql, 'select * from "users" where "updatedAt" is null or "firstName" = $1');
+      assert.deepEqual(result.bindings, ['foo']);
+    });
   });
 });
